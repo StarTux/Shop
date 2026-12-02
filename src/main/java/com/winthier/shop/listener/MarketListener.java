@@ -7,6 +7,7 @@ import com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent;
 import com.destroystokyo.paper.event.entity.PreCreatureSpawnEvent;
 import com.winthier.shop.Plot;
 import com.winthier.shop.ShopPlugin;
+import io.papermc.paper.event.entity.EntityBreakByEntityEvent;
 import io.papermc.paper.event.entity.EntityPushedByEntityAttackEvent;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
@@ -223,6 +224,16 @@ public final class MarketListener implements Listener {
         if (!event.getBlock().getWorld().getName().equals(plugin.getMarket().getWorld())) return;
         if (!plugin.getMarket().isProtect()) return;
         event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
+    public void onEntityBreakByEntity(final EntityBreakByEntityEvent event) {
+        final Location location = event.getEntity().getLocation();
+        if (event.getDamageSource().getCausingEntity() instanceof Player player) {
+            onMarketEvent(player, location, event);
+        } else if (plugin.getMarket().isProtect() && isMarketWorld(location.getWorld())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
